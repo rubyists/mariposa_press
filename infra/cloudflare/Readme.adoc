@@ -1,0 +1,18 @@
+= Cloudflare Zero Trust Access Starter
+
+Optional OpenTofu configuration for placing your Cloudflare Pages book behind Cloudflare Zero Trust Access (one-time email codes, no passwords, no ads).
+
+== Usage
+
+. Copy `terraform.tfvars.example` to `private.auto.tfvars` (keep `private.auto.tfvars` gitignored).
+. Export `CLOUDFLARE_API_TOKEN` with Zero Trust Access edit permissions.
+. Run:
++
+[source,shell]
+----
+tofu init
+tofu plan
+tofu apply
+----
+
+Note: Attach the created Access policy to your application in Zero Trust (or wire `policies` in `cloudflare_zero_trust_access_application` for your provider version) and make sure `book_domain` belongs to a zone in your Cloudflare account.

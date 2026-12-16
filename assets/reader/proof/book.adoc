@@ -1,0 +1,84 @@
+= Mariposa Press
+:doctype: book
+:lang: en
+
+// Original typesetting copy. This file is not a chapter of the novel.
+
+[#the-fold]
+== The Fold
+
+Take a sheet of paper by two corners. Bring the corners together and draw a thumbnail down the fold. There’s a little resistance at first. Then the paper takes the crease, and what you have in your hands is the beginning of a book.
+
+Open it. The light falls differently on the two halves. Even on an empty sheet the eye has a place to begin, a distance to travel and a small hill to cross on the way over.
+
+Leave the paper on a table and it will open a little farther. Put a hand on either side and the hill flattens. Take your hands away and the fold comes back.
+
+The page on a screen has to learn this trick.
+
+There’s a temptation to give it everything at once. A cover, a ribbon, the grain of the paper, the sound of the leaf as it lifts. The quickest test is to read for a few minutes. Whatever still calls attention to itself probably wants turning down.
+
+A narrow strip of shade is enough to put a little distance between the two pages. A slightly deeper one along the bottom edge lifts the whole thing off the table.
+
+Then comes the difficult part. Put a few hundred words on the paper and make the paper disappear.
+
+'''
+
+This is a reading proof. Its only job is to give the eye enough ordinary prose to settle into a rhythm. The words belong to the specimen. The pages of the novel are still to come.
+
+Try turning a leaf. On a wide screen the page that was on the right will lift and settle on the left, showing its reverse. In a narrower window there’s room for a single page at a time.
+
+Try making the letters a little larger, too. Watch where the last word on this page goes. It might move a line or two. It might find itself leading off the next page altogether.
+
+In a printed book, that word would stay put for years. You could remember it halfway down a left-hand page, just above the place where someone set a coffee cup a little too close to the edge.
+
+Here the letters get to move. The reader ought to be able to stay put.
+
+[#the-measure]
+== The Measure
+
+The first line of a paragraph makes an offer. If the eye can get to the far end and come back to the beginning of the next line without having to hunt for it, there’s a good chance the reader will take you up on the second one.
+
+Give a line too much room and the return trip gets interesting. The eye comes back to a perfectly good beginning, reads a few words and discovers it’s been here before. A finger goes down on the page to sort things out.
+
+At the other extreme a sentence keeps running into the furniture.
+
+There’s a middle distance that feels easy. The way to find it is to set a little prose in the face you mean to use and leave it alone for a while. Come back with fresh eyes. Read a page standing up, another sitting down, another at arm’s length with the light beginning to go.
+
+If you find yourself moving the page closer, give the letters a little more room.
+
+An occasional word in _italics_ tests the change of pace. A question interrupts the regular procession of the lines. What happens when a paragraph is barely long enough to get started?
+
+This.
+
+The next line has to make a fresh beginning. The small space at its left edge does most of the work. You can take a little of that space away and keep reading until you come to the place where two voices would have to take turns.
+
+That’s where you want it back.
+
+'''
+
+There’s another measure that’s difficult to get from a ruler. Read the page aloud. Mark the places where you take a breath, then compare them with the places where the lines break.
+
+Once in a while they’ll land beautifully together. Enjoy it. The next reader may have the type turned up a size, and the line will end somewhere else.
+
+The sentence has to carry its own music across the gap.
+
+[#the-turn]
+== The Turn
+
+Halfway through a paperback the weight in the left hand begins to catch up with the weight in the right. It’s possible to find the middle of a book in the dark.
+
+The balance makes a quiet promise. There’s about as much time left in this particular world as you’ve already spent here.
+
+On a screen we have to settle for a number.
+
+Set it somewhere out in the margin, far enough from the last line that it can’t be mistaken for part of the story. The reader will go looking for it eventually, usually to work out whether there’s time for another chapter.
+
+The answer, in a well-made book, is generally yes.
+
+The start of a chapter gets a little extra air. It gives the hand time to settle after the turn and the eye a moment to take in the new heading. The first line can afford to start flush with the margin. There’s very little danger of mistaking it for the end of something else.
+
+Then the page fills up again. The running head returns. A word or two carries over from the previous leaf and suddenly you’re a long way from the table where the whole business started.
+
+At the end, let the last few lines have whatever space is left.
+
+Close the book when you’re ready.

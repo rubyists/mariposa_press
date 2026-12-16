@@ -1,0 +1,8 @@
+cloudflare_account_id = "replace-with-your-cloudflare-account-id"
+app_name              = "My Book"
+book_domain           = "book.example.com"
+allowed_emails = [
+  "author@example.com",
+  "reader@example.com",
+]
+session_duration = "720h"

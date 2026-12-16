@@ -1,0 +1,26 @@
+= Show HN Draft — Mariposa Press
+
+== Title
+
+`Show HN: Mariposa Press – Turn AsciiDoc into a single-file interactive book`
+
+== Body
+
+I’ve been writing a personal book in AsciiDoc and wanted to self-publish it the way I actually like to read: real two-page spreads on desktop, continuous scroll on mobile, dark mode, full-bleed photographic covers, inline plates, and a first-class plain-text export so I can read and edit chapters in `less`.
+
+I didn’t want a CMS, a JavaScript bundler, a `node_modules` tree, or a publishing platform wrapping my writing in trackers. So I extracted the reusable engine into a small Ruby gem: **Mariposa Press**.
+
+How it works:
+
+* *Plain AsciiDoc source of truth* (`manuscript/chapters/*.adoc`, `book.adoc`, `back-cover.adoc`). Real semantics, custom roles, and verbatim monospace blocks without fighting Markdown workarounds.
+* *Single-file HTML output (`asciidoctor -a data-uri`):* Every photograph, cover board, stylesheet, and script compiles into one self-contained `index.html`. No CDN, no external asset bucket, works offline on a flight.
+* *Vanilla JS + CSS paginated reader (~420 lines, zero dependencies):* CSS multi-column pagination with `ResizeObserver` for responsive two-page spreads, arrow-key and corner page turns, saved reading position in `localStorage`, font sizing, dark mode, and print styles.
+* *Draft gating built in:* Drop `// draft: true` in the first ten lines of any chapter. CI deploys only published preview chapters; local `-D` builds the entire manuscript.
+* *First-class plain text:* A custom Asciidoctor converter produces `chapter-NN.txt` and a combined `book.txt` (with `[Photo: ...]` markers and zero-width spaces stripped) from the exact same source.
+* *Opinionated toolchain:* Ruby managed with `mise`, plus an optional OpenTofu starter for Cloudflare Pages + Cloudflare Zero Trust if you want an ad-free door for private or paying readers. (Not DRM—pirates will pirate, and fighting them just costs you a leg.)
+
+Live non-private typographic reading proof: `[PROOF_URL]`
+
+Repo: `https://github.com/bougyman/mariposa_press`
+
+Happy to answer questions about CSS multi-column pagination quirks, Asciidoctor custom backends, or why I still refuse to write `README.md` in all caps.

@@ -1,0 +1,18 @@
+[tools]
+ruby = "4.0"
+
+[tasks.bootstrap]
+description = "Install Ruby gems"
+run = "bundle install"
+
+[tasks.test]
+description = "Run Minitest suite"
+run = "ruby -Ilib -e 'Dir[\"test/*_test.rb\"].sort.each { require File.expand_path(_1) }'"
+
+[tasks.proof]
+description = "Build the non-private typographic reading proof"
+run = "ruby -Ilib exe/mariposa_press proof"
+
+[tasks.gem]
+description = "Build the mariposa_press gem package"
+run = "gem build mariposa_press.gemspec"

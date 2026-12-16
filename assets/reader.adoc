@@ -1,0 +1,64 @@
+:stylesheet: reader/reader.css
+:nofooter:
+ifdef::proof[]
+include::reader/proof/book.adoc[]
+endif::[]
+ifndef::proof[]
+ifdef::book-manifest[]
+include::{book-manifest}[]
+endif::[]
+ifndef::book-manifest[]
+include::manuscript/book.adoc[]
+endif::[]
+endif::[]
+
+++++
+<template id="reader">
+  <header class="tools">
+    <button id="menu" aria-haspopup="dialog" aria-controls="contents">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+      Contents
+    </button>
+    <div class="edition">
+ifdef::proof[]
+      Reading proof
+endif::[]
+    </div>
+    <div class="options">
+      <button id="smaller" title="Smaller type" aria-label="Smaller type">A−</button>
+      <button id="larger" title="Larger type" aria-label="Larger type">A+</button>
+      <button id="night" title="Dark theme" aria-label="Dark theme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 8.7 8.7 0 1 0 11 11Z"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="volume">
+    <div id="spread">
+      <div id="heads" aria-hidden="true"></div>
+      <div id="window"><article id="track"></article></div>
+      <button type="button" class="corner corner-prev" id="corner-prev" tabindex="-1" aria-hidden="true" title="Previous page (←)"></button>
+      <button type="button" class="corner corner-next" id="corner-next" tabindex="-1" aria-hidden="true" title="Next page (→)"></button>
+    </div>
+  </main>
+  <nav class="navigation" aria-label="Page turns">
+    <button id="previous" aria-label="Previous page" title="Previous page (←)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
+    </button>
+    <output id="position" aria-live="polite" aria-atomic="true"></output>
+    <button id="next" aria-label="Next page" title="Next page (→)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 7 7-7 7M21 12H3"/></svg>
+    </button>
+  </nav>
+  <dialog id="contents" aria-labelledby="contents-title">
+    <div class="dialog-header">
+      <h2 id="contents-title">Contents</h2>
+      <form method="dialog"><button aria-label="Close contents" autofocus>×</button></form>
+    </div>
+    <nav id="chapters" aria-label="Chapters"></nav>
+    <button id="mode">Continuous reading</button>
+  </dialog>
+</template>
+<script>
+include::reader/reader.js[]
+</script>
+++++

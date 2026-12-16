@@ -1,0 +1,95 @@
+= Mariposa Press
+:toc: macro
+
+An opinionated Ruby + AsciiDoc publishing engine for compiling a manuscript into a single-file interactive HTML book and first-class plain text.
+
+No CMS. No JavaScript bundler. No `node_modules`. No ad trackers. Just AsciiDoc, Ruby, `mise`, and one self-contained `index.html` you can host on Cloudflare Pages or read offline on an airplane.
+
+toc::[]
+
+== Why
+
+If you write a book in AsciiDoc with photographs, verbatim monospace passages, and chapters you want to release incrementally while keeping drafts private, most static-site and ebook toolchains get in the way.
+
+Mariposa Press compiles your manuscript into:
+
+* *One self-contained HTML book (`build/book/index.html`):* CSS multi-column two-page spreads on desktop, continuous scroll toggle, dark mode, corner/arrow-key page turns, `localStorage` reading position, cloth or full-bleed photographic covers, and every photograph base64-inlined via Asciidoctor `data-uri`.
+* *First-class plain text (`build/book/book.txt` & `chapter-NN.txt`):* A custom Asciidoctor backend that preserves monospace indentation, brackets inline photo descriptions as `[Photo: ...]`, strips zero-width spaces, and lets you read or edit your book straight in `less`.
+* *Draft gating by default:* Add `// draft: true` in the first ten lines of any chapter (or `epilogue.adoc`, `back-cover.adoc`, `soundtrack.adoc`). Default builds publish only finished chapters; `-D` / `--drafts` compiles the full manuscript locally.
+
+== Prerequisites (`mise`)
+
+This project is opinionated and uses `mise` for Ruby and task management:
+
+[source,shell]
+----
+mise trust
+mise install
+mise run bootstrap
+mise run test
+----
+
+== CLI Usage
+
+[source,shell]
+----
+mariposa_press new my-book --title "My Book"   # scaffold a new manuscript repo
+mariposa_press build                           # published HTML + plain text
+mariposa_press build -D                        # include draft chapters
+mariposa_press html [-D]                       # single-file reader HTML only
+mariposa_press txt [-D]                        # plain-text chapters + book.txt only
+mariposa_press proof                           # non-private typographic reading proof
+mariposa_press status                          # list published vs. draft chapters
+mariposa_press words [--chapters] [--target N] # count visible prose + excerpt words
+mariposa_press clean                           # remove build/
+----
+
+Global flags:
+
+* `-C DIR` / `--dir DIR` — run against a book directory other than the current working directory.
+* `-D` / `--drafts` — include files marked `// draft: true`.
+* `--index PATH` — append a custom back-matter AsciiDoc index file (relative to the book directory or absolute).
+* `--out DIR` — write rendered `index.html` and `.txt` outputs into a custom output directory.
+
+== Manuscript Layout
+
+[source,text]
+----
+manuscript/
+  book.adoc           # title, subtitle, byline, and optional cover image attributes
+  frontispiece.adoc   # optional opening full-page plate
+  back-cover.adoc     # optional back-cover tagline / copy (honors // draft: true)
+  epilogue.adoc       # optional closing spread (honors // draft: true)
+  soundtrack.adoc     # optional appendix playlist (honors // draft: true)
+  chapters/
+    01.adoc
+    02.adoc
+  images/             # photographs referenced by image:: macros
+----
+
+=== Cover Attributes (`manuscript/book.adoc`)
+
+[source,asciidoc]
+----
+= My Book
+:book-subtitle: A Subtitle
+:book-byline: author
+:front-cover-image: front.jpg
+:back-cover-image: back.jpg
+:doctype: book
+:lang: en
+:imagesdir: images
+:figure-caption!:
+----
+
+Leave `:front-cover-image:` and `:back-cover-image:` out for the default cloth-and-foil cover boards; set them to filenames inside `manuscript/images/` for full-bleed photographic covers with editorial scrims and spine hinges.
+
+== Hosting & Access Control
+
+Deploy `build/book/` straight to Cloudflare Pages. If you want a private reader for friends, family, or paying subscribers without ads or DRM theater, see link:infra/cloudflare/Readme.adoc[infra/cloudflare/Readme.adoc] for a starter OpenTofu configuration using Cloudflare Zero Trust Access.
+
+Pirates will pirate. Fighting them just costs you a leg. Zero Trust is simply a clean front door.
+
+== License
+
+MIT — see link:LICENSE[LICENSE].
