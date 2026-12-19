@@ -38,6 +38,17 @@ class CoversTest < Minitest::Test
     end
   end
 
+  def test_subtitle_subtext_renders_on_its_own_block
+    Dir.mktmpdir do |dir|
+      manuscript = Pathname(dir)
+      (manuscript / 'book.adoc').write("= Desert Notes\n:book-subtitle: For Free Spirits\n:book-subtitle-subtext: (and Night Owls)\n\n")
+      covers = Covers.load(manuscript)
+
+      assert_includes covers.front, "[.cover-subtitle]\nFor Free Spirits\n\n[.cover-subtitle-subtext]\n(and Night Owls)"
+      refute_includes Covers.new(title: 'Plain').front, 'cover-subtitle-subtext'
+    end
+  end
+
   def test_full_bleed_cover_images
     Dir.mktmpdir do |dir|
       manuscript = write_image_manuscript(Pathname(dir))
