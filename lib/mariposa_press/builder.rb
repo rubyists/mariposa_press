@@ -2,28 +2,39 @@
 
 require 'asciidoctor'
 require 'fileutils'
+require_relative 'archive/auditor'
+require_relative 'archive/index_renderer'
+require_relative 'config'
 require_relative 'covers'
 require_relative 'draft'
 require_relative 'paths'
 require_relative 'text_converter'
 
 module MariposaPress
-  # Builds self-contained HTML books, plain-text exports, and typographic proofs.
+  # Builds self-contained HTML books, companion pages, plain-text exports, and typographic proofs.
   class Builder
-    def initialize(paths, io: $stdout)
+    def initialize(paths, config: nil, io: $stdout, err: $stderr)
       @paths = paths
+      @config = config || Config.load(paths.root)
       @io = io
+      @err = err
     end
 
     def build(include_drafts: false, index_path: nil)
-      html(include_drafts: include_drafts, index_path: index_path)
-      txt(include_drafts: include_drafts, index_path: index_path)
+      resolved_idx = ensure_index(include_drafts: include_drafts, index_path: index_path, force: true)
+      html(include_drafts: include_drafts, index_path: resolved_idx, skip_index_gen: true)
+      txt(include_drafts: include_drafts, index_path: resolved_idx, skip_index_gen: true)
+      return unless @config.archive?
+
+      ok = Archive::Auditor.new(paths: @paths, config: @config).check(io: @io, err: @err)
+      raise 'Archive audit failed.' unless ok
     end
 
-    def html(include_drafts: false, index_path: nil)
+    def html(include_drafts: false, index_path: nil, skip_index_gen: false)
+      resolved_idx = skip_index_gen ? index_path : ensure_index(include_drafts: include_drafts, index_path: index_path)
       reader_src = stage_reader
       build_covers(include_drafts: include_drafts)
-      included_count = write_manifest(include_drafts: include_drafts, index_path: index_path)
+      included_count = write_manifest(include_drafts: include_drafts, index_path: resolved_idx)
 
       @paths.book_out.mkpath
       out_html = @paths.book_out / 'index.html'
@@ -36,18 +47,20 @@ module MariposaPress
         }
       )
       out_html.write(rendered, encoding: 'UTF-8')
+      compile_pages
       @io.puts "html: #{out_html} (#{included_count} chapters, #{mode_label(include_drafts)})"
       out_html
     end
 
-    def txt(include_drafts: false, index_path: nil)
+    def txt(include_drafts: false, index_path: nil, skip_index_gen: false)
+      resolved_idx = skip_index_gen ? index_path : ensure_index(include_drafts: include_drafts, index_path: index_path)
       build_covers(include_drafts: include_drafts)
       @paths.book_out.mkpath
-      %w[chapter-*.txt front-cover.txt back-cover.txt epilogue.txt soundtrack.txt index-500.txt].each do |pattern|
+      %w[chapter-*.txt front-cover.txt back-cover.txt epilogue.txt soundtrack.txt index*.txt].each do |pattern|
         @paths.book_out.glob(pattern).each(&:delete)
       end
 
-      sources = collect_text_sources(include_drafts: include_drafts, index_path: index_path)
+      sources = collect_text_sources(include_drafts: include_drafts, index_path: resolved_idx)
       chapter_count = sources.count { |src| src.dirname == @paths.chapters }
       raise 'No published chapters to build (pass -D / --drafts to include drafts).' if chapter_count.zero?
 
@@ -96,7 +109,14 @@ module MariposaPress
     end
 
     def clean
-      %w[book proof reader manuscript.adoc front-cover.adoc back-cover.adoc].each do |entry|
+      entries = %w[book proof reader manuscript.adoc front-cover.adoc back-cover.adoc]
+      if @config.archive?
+        draft_idx = @config.archive_draft_index_output
+        if draft_idx && draft_idx.dirname == @paths.build
+          entries << draft_idx.basename.to_s
+        end
+      end
+      entries.uniq.each do |entry|
         FileUtils.rm_rf(@paths.build / entry)
       end
       @io.puts "cleaned: #{@paths.build}"
@@ -160,6 +180,30 @@ module MariposaPress
 
     def mode_label(include_drafts)
       include_drafts ? 'including drafts' : 'published only'
+    end
+
+    def ensure_index(include_drafts:, index_path:, force: false)
+      return index_path if index_path || !@config.archive?
+
+      target = include_drafts ? @config.archive_draft_index_output : @config.archive_index_output
+      should_generate = force || include_drafts || !target.file?
+      if should_generate && @config.archive_posts_dir&.directory?
+        Archive::IndexRenderer.for_project(paths: @paths, config: @config)
+                              .write(target, include_drafts: include_drafts, io: @io)
+      end
+      target
+    end
+
+    def compile_pages
+      @config.pages.each do |page|
+        src = page[:source]
+        next unless src&.file?
+
+        dst = @paths.book_out / page[:output]
+        dst.dirname.mkpath
+        rendered = convert_file_with_warnings_as_errors(src)
+        dst.write(rendered, encoding: 'UTF-8')
+      end
     end
 
     def stage_reader
@@ -249,6 +293,8 @@ module MariposaPress
         p = Pathname(index_path)
         return p.absolute? ? p : (@paths.root / p)
       end
+      return @config.archive_index_output if @config.archive? && @config.archive_index_output&.file?
+
       default_index = @paths.manuscript / 'index-500.adoc'
       default_index if default_index.file?
     end
@@ -262,22 +308,39 @@ module MariposaPress
     end
 
     def convert_with_warnings_as_errors(source, attributes:)
+      with_memory_logger do
+        Asciidoctor.convert(
+          source,
+          safe: :safe,
+          base_dir: @paths.root.to_s,
+          standalone: true,
+          attributes: attributes.merge('docdir' => @paths.root.to_s)
+        )
+      end
+    end
+
+    def convert_file_with_warnings_as_errors(source_path)
+      with_memory_logger do
+        Asciidoctor.convert_file(
+          source_path.to_s,
+          safe: :safe,
+          to_file: false,
+          standalone: true
+        )
+      end
+    end
+
+    def with_memory_logger
       logger = Asciidoctor::MemoryLogger.new
       previous = Asciidoctor::LoggerManager.logger
       Asciidoctor::LoggerManager.logger = logger
-      html = Asciidoctor.convert(
-        source,
-        safe: :safe,
-        base_dir: @paths.root.to_s,
-        standalone: true,
-        attributes: attributes.merge('docdir' => @paths.root.to_s)
-      )
+      result = yield
       problems = logger.messages.select { |m| %i[WARN ERROR FATAL].include?(m[:severity]) }
       unless problems.empty?
         summary = problems.map { |m| "#{m[:severity]}: #{m[:message]}" }.join("\n")
         raise "Asciidoctor build failed:\n#{summary}"
       end
-      html
+      result
     ensure
       Asciidoctor::LoggerManager.logger = previous if previous
     end
