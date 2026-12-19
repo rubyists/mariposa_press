@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
                        'full-bleed photographic covers, draft-gated previews, and terminal-friendly plain text.'
   spec.homepage      = 'https://github.com/rubyists/mariposa_press'
   spec.license       = 'MIT'
-  spec.required_ruby_version = '>= 3.3'
+  spec.required_ruby_version = '>= 4.0'
 
   spec.metadata['allowed_push_host'] = 'https://rubygems.org'
   spec.metadata['source_code_uri'] = spec.homepage
