@@ -3,6 +3,7 @@
     ".": {
       "changelog-path": "Changelog.md",
       "release-type": "simple",
+      "initial-version": "0.1.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "draft": false,
