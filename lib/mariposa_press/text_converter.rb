@@ -10,9 +10,14 @@ module MariposaPress
     register_for 'mariposa-text'
 
     alias convert_embedded content_only
-    alias convert_open content_only
     alias convert_example content_only
     alias convert_thematic_break skip
+
+    def convert_open(node)
+      return format_song(node) if node.role?('song')
+
+      node.content
+    end
 
     def convert_section(node)
       prefix = case node.id
@@ -22,7 +27,11 @@ module MariposaPress
       "#{prefix}#{node.title}\n\n#{node.content}"
     end
 
-    def convert_paragraph(node) = "#{node.content}\n"
+    def convert_paragraph(node)
+      return format_song(node) if node.role?('song')
+
+      "#{node.content}\n"
+    end
     def convert_listing(node) = "#{node.content}\n"
 
     def convert_inline_quoted(node)
@@ -30,7 +39,7 @@ module MariposaPress
     end
 
     def convert_inline_anchor(node) = node.text || node.target
-    def convert_inline_break(node) = node.text
+    def convert_inline_break(node) = "#{node.text}\n"
 
     def convert_image(node)
       return '' if node.role?('cover-art')
@@ -67,5 +76,9 @@ module MariposaPress
     ensure
       Asciidoctor::LoggerManager.logger = previous if previous
     end
+
+    private
+
+    def format_song(node) = "[♪ #{node.content.strip.gsub(/\s*\n\s*/, ' — ')}]\n"
   end
 end

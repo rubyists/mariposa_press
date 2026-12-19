@@ -7,14 +7,23 @@ module MariposaPress
   module WordCount
     NUMERIC_STEM = /\A\d+\z/
     EXCERPT_LANGUAGES = %w[rambling poem].freeze
+    EXCLUDED_ROLES = %w[gallery-meta gallery-summary song].freeze
+
+    def self.excluded?(block)
+      node = block
+      while node&.respond_to?(:roles)
+        return true if node.roles.intersect?(EXCLUDED_ROLES)
+
+        node = node.parent
+      end
+      false
+    end
 
     def self.count(path)
       return 0 unless File.file?(path.to_s)
 
       doc = Asciidoctor.load_file(path.to_s, safe: :safe, attributes: %w[plain-text figure-caption!])
-      prose = doc.find_by(context: :paragraph).reject do |block|
-        block.roles.intersect?(%w[gallery-meta gallery-summary])
-      end
+      prose = doc.find_by(context: :paragraph).reject { |block| excluded?(block) }
       excerpts = doc.find_by(context: :listing).select do |block|
         EXCERPT_LANGUAGES.include?(block.attr('language'))
       end

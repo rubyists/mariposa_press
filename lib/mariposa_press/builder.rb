@@ -96,7 +96,9 @@ module MariposaPress
     end
 
     def clean
-      FileUtils.rm_rf(@paths.build)
+      %w[book proof reader manuscript.adoc front-cover.adoc back-cover.adoc].each do |entry|
+        FileUtils.rm_rf(@paths.build / entry)
+      end
       @io.puts "cleaned: #{@paths.build}"
     end
 

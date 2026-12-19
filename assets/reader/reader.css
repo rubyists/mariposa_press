@@ -271,6 +271,11 @@ img { max-width: 100%; height: auto; }
   text-indent: 0;
   margin-bottom: 1.4em;
 }
+.index-note a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
 .rambling-index dl {
   margin: 0;
   font-size: .82em;
@@ -288,6 +293,11 @@ img { max-width: 100%; height: auto; }
   font-weight: 600;
 }
 .rambling-index .rtitle { color: var(--ink); }
+.rambling-index a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
 .rambling-index .rsep {
   color: var(--faint);
   margin: 0 .35em;
@@ -305,6 +315,7 @@ img { max-width: 100%; height: auto; }
   color: var(--faint);
   font-style: italic;
 }
+.soundtrack .rambling-index dd { margin-left: 1.1em; }
 .rambling-index dd p { text-indent: 0; }
 .book-entry p { margin: .15em 0 0 1.9em; color: var(--faint); font-style: italic; text-indent: 0; }
 .appendix .sect2 { margin-top: 1.45em; }

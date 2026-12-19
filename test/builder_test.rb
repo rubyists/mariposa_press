@@ -43,6 +43,12 @@ class BuilderTest < Minitest::Test
         ----
         Still here.
         ----
+
+        [.song]
+        --
+        https://open.spotify.com/track/example[_Desert Song_] +
+        The Drifters
+        --
       ADOC
 
       (book_dir / 'manuscript' / 'chapters' / '02.adoc').write(<<~ADOC)
@@ -72,6 +78,7 @@ class BuilderTest < Minitest::Test
 
       txt = (book_dir / 'build' / 'book' / 'book.txt').read(encoding: 'UTF-8')
       assert_includes txt, '[Photo: A sunlit horizon over desert scrub.]'
+      assert_includes txt, '[♪ Desert Song — The Drifters]'
       refute_includes txt, '[Photo: ]'
       refute_includes txt, "\u200B"
       refute_includes txt, 'Secret Draft'
@@ -95,6 +102,14 @@ class BuilderTest < Minitest::Test
 
       assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'proof'], io: out, err: err), err.string
       assert (book_dir / 'build' / 'proof' / 'index.html').file?
+
+      # Clean removes generated outputs without deleting user build/data/
+      (book_dir / 'build' / 'data').mkpath
+      sentinel = book_dir / 'build' / 'data' / 'keep.txt'
+      sentinel.write("keep\n")
+      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'clean'], io: out, err: err), err.string
+      refute (book_dir / 'build' / 'book').exist?
+      assert sentinel.file?
     end
   end
 end
