@@ -20,7 +20,7 @@ root=$(cd "$here/.." && pwd)
 just_me=$(basename "$me")
 
 : "${GEM_NAME:=mariposa_press}"
-: "${GIT_ORG:=bougyman}"
+: "${GIT_ORG:=rubyists}"
 
 GEM_HOST=$1
 : "${GEM_HOST:=rubygems}"

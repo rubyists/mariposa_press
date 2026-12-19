@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.summary       = 'Compile AsciiDoc manuscripts into single-file interactive HTML books and plain text.'
   spec.description   = 'Opinionated Ruby + AsciiDoc publishing engine for paginated two-page spreads, ' \
                        'full-bleed photographic covers, draft-gated previews, and terminal-friendly plain text.'
-  spec.homepage      = 'https://github.com/bougyman/mariposa_press'
+  spec.homepage      = 'https://github.com/rubyists/mariposa_press'
   spec.license       = 'MIT'
   spec.required_ruby_version = '>= 3.3'
 

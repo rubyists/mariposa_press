@@ -17,7 +17,7 @@ Add the gem to your book’s `Gemfile`:
 ----
 source 'https://rubygems.org'
 
-gem 'mariposa_press', github: 'bougyman/mariposa_press', branch: 'main'
+gem 'mariposa_press', github: 'rubyists/mariposa_press', branch: 'main'
 ----
 
 Install, scaffold, and build:

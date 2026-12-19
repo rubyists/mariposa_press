@@ -21,6 +21,6 @@ How it works:
 
 Live non-private typographic reading proof: `[PROOF_URL]`
 
-Repo: `https://github.com/bougyman/mariposa_press`
+Repo: `https://github.com/rubyists/mariposa_press`
 
 Happy to answer questions about CSS multi-column pagination quirks, Asciidoctor custom backends, or why I still refuse to write `README.md` in all caps.
