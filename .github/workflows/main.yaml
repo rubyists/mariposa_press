@@ -1,0 +1,31 @@
+---
+name: Ruby
+
+on:  # yamllint disable-line rule:truthy
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Ruby ${{ matrix.ruby }}
+    strategy:
+      matrix:
+        ruby:
+          - '3.4'
+          - '4.0'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: false
+      - name: Install dependencies
+        run: bundle install --jobs 4 --retry 3
+      - name: Run tests
+        run: bundle exec ruby -Ilib -e 'Dir["test/*_test.rb"].sort.each { require File.expand_path(_1) }'
+      - name: Validate Readme.adoc
+        run: bundle exec asciidoctor -S safe --failure-level WARN -o - Readme.adoc > /dev/null
+      - name: Smoke-test gem build
+        run: bundle exec gem build mariposa_press.gemspec
