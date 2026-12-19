@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/rubyists/mariposa_press/compare/v0.1.0...v0.2.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* namespace under Rubyists::MariposaPress and refactor to SOLID small methods ([#5](https://github.com/rubyists/mariposa_press/issues/5))
+
+### Features
+
+* add archive index, auditor, soundtrack, spotify resolver, companion pages, and cloudflare access CLI ([#4](https://github.com/rubyists/mariposa_press/issues/4)) ([7ca02bc](https://github.com/rubyists/mariposa_press/commit/7ca02bc7850210bba9e7f57c88e3b75439561128))
+* namespace under Rubyists::MariposaPress and refactor to SOLID small methods ([#5](https://github.com/rubyists/mariposa_press/issues/5)) ([9ec1223](https://github.com/rubyists/mariposa_press/commit/9ec1223ce0775147c9aca9c6e818462d3c487601))
+
 ## 0.1.0 (2026-12-19)
 
 
