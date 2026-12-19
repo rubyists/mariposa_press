@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/rubyists/mariposa_press/compare/v0.1.0...v0.1.1) (2026-12-19)
+
+
+### Features
+
+* add archive index, auditor, soundtrack, spotify resolver, companion pages, and cloudflare access CLI ([#4](https://github.com/rubyists/mariposa_press/issues/4)) ([7ca02bc](https://github.com/rubyists/mariposa_press/commit/7ca02bc7850210bba9e7f57c88e3b75439561128))
+
 ## 0.1.0 (2026-12-19)
 
 
