@@ -394,6 +394,18 @@ img { max-width: 100%; height: auto; }
   margin-block: 6cqw;
   letter-spacing: .04em;
 }
+.cover-subtitle:has(+ .cover-subtitle-subtext) {
+  margin-block: 6cqw .35em;
+}
+.cover-subtitle-subtext {
+  font-size: calc(max(.88rem, 3cqw) * var(--type));
+  font-style: italic;
+  line-height: 1.35;
+  max-width: 19em;
+  margin-block: 0 6cqw;
+  letter-spacing: .04em;
+  opacity: .9;
+}
 .book-cover .byline {
   font: 500 calc(max(1rem, 4.7cqw) * var(--type))/1.4 ui-monospace, monospace;
   letter-spacing: .14em;
@@ -472,6 +484,7 @@ img { max-width: 100%; height: auto; }
 }
 .book-cover.has-art .cover-title p { text-shadow: 0 2px 14px rgba(0, 0, 0, .65); }
 .book-cover.has-art .cover-subtitle,
+.book-cover.has-art .cover-subtitle-subtext,
 .book-cover.has-art .tagline,
 .book-cover.has-art .byline { text-shadow: 0 1px 12px rgba(0, 0, 0, .68); }
 .half-title { text-align: center; padding: 2em 0; }
@@ -484,6 +497,14 @@ img { max-width: 100%; height: auto; }
   background: currentColor; vertical-align: middle; margin: 0 1.2em;
 }
 .subtitle { color: var(--faint); line-height: 1.6; text-wrap: balance; }
+.subtitle-subtext {
+  color: var(--faint);
+  font-size: .92em;
+  font-style: italic;
+  line-height: 1.5;
+  margin-top: .25em;
+  text-wrap: balance;
+}
 
 /* The controls stay on the desk, outside the printed area. */
 .tools, .navigation, .dialog-header, .options, button {

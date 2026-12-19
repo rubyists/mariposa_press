@@ -54,8 +54,10 @@
   const titleBlock = el('div', 'title-block');
   splitTitle(title);
   const subtitle = proof ? 'A typographic specimen' : front?.querySelector('.cover-subtitle')?.textContent.trim() || edition;
+  const subtext = proof ? '' : front?.querySelector('.cover-subtitle-subtext')?.textContent.trim() || '';
   titleBlock.append(title, el('div', 'ornament', '◆'));
   if (subtitle) titleBlock.append(el('div', 'subtitle', subtitle));
+  if (subtext) titleBlock.append(el('div', 'subtitle-subtext', subtext));
   halfTitle.append(titleBlock);
   track.append(halfTitle);
   const parts = [halfTitle];

@@ -46,6 +46,7 @@ module Rubyists
         {
           title: CGI.unescapeHTML(header.doctitle(sanitize: true)),
           subtitle: unescaped_attr(header, 'book-subtitle'),
+          subtitle_subtext: unescaped_attr(header, 'book-subtitle-subtext'),
           byline: unescaped_attr(header, 'book-byline'),
           front_image: unescaped_attr(header, 'front-cover-image'),
           back_image: unescaped_attr(header, 'back-cover-image'),
@@ -76,13 +77,15 @@ module Rubyists
       #
       # @param title [String] Book title.
       # @param subtitle [String, nil] Optional subtitle.
+      # @param subtitle_subtext [String, nil] Optional second subtitle line.
       # @param byline [String, nil] Optional author byline.
       # @param front_image [String, nil] Optional front cover image path.
       # @param back_image [String, nil] Optional back cover image path.
       # @param back [String, nil] Optional back cover body copy.
-      def initialize(title:, subtitle: nil, byline: nil, front_image: nil, back_image: nil, back: nil) # rubocop:disable Metrics/ParameterLists
+      def initialize(title:, subtitle: nil, subtitle_subtext: nil, byline: nil, front_image: nil, back_image: nil, back: nil) # rubocop:disable Metrics/ParameterLists
         @title = title
         @subtitle = subtitle
+        @subtitle_subtext = subtitle_subtext
         @byline = byline
         @front_image = front_image
         @back_image = back_image
@@ -93,7 +96,10 @@ module Rubyists
       #
       # @return [String]
       def front
-        lines = { 'cover-title' => @title, 'cover-subtitle' => @subtitle, 'byline' => @byline }
+        lines = {
+          'cover-title' => @title, 'cover-subtitle' => @subtitle,
+          'cover-subtitle-subtext' => @subtitle_subtext, 'byline' => @byline
+        }
         body = lines.filter_map { |role, text| "[.#{role}]\n#{text}" unless text.to_s.empty? }.join("\n\n")
         cover('front', body, image: @front_image)
       end
