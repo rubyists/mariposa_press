@@ -3,4 +3,4 @@
 
 require_relative '../lib/mariposa_press'
 
-exit(MariposaPress::CLI.run(ARGV))
+exit(Rubyists::MariposaPress::CLI.run(ARGV))

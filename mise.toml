@@ -6,13 +6,13 @@ description = "Install Ruby gems"
 run = "bundle install"
 
 [tasks.test]
-description = "Run Minitest suite"
-run = "ruby -Ilib -e 'Dir[\"test/*_test.rb\"].sort.each { require File.expand_path(_1) }'"
+description = "Run RuboCop, YARD verification, and Minitest suite"
+run = "bundle exec rake ci"
 
 [tasks.proof]
 description = "Build the non-private typographic reading proof"
-run = "ruby -Ilib exe/mariposa_press proof"
+run = "bundle exec exe/mariposa_press proof"
 
 [tasks.gem]
 description = "Build the mariposa_press gem package"
-run = "gem build mariposa_press.gemspec"
+run = "bundle exec gem build mariposa_press.gemspec"

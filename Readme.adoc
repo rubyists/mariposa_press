@@ -177,6 +177,18 @@ mise run bootstrap
 mise run test
 ----
 
+== Ruby API
+
+All library classes live under the `Rubyists::MariposaPress` namespace:
+
+[source,ruby]
+----
+require 'mariposa_press'
+
+paths = Rubyists::MariposaPress::Paths.for('.')
+Rubyists::MariposaPress::Builder.new(paths).build
+----
+
 == License
 
 MIT — see link:LICENSE[LICENSE].
