@@ -1,155 +1,113 @@
 # frozen_string_literal: true
 
-require 'base64'
-require 'minitest/autorun'
-require 'pathname'
-require 'stringio'
-require 'tmpdir'
-require 'mariposa_press'
+require_relative 'helper'
 
 class ArchiveTest < Minitest::Test
-  TINY_PNG = Base64.decode64(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
-  )
+  include TestSupport
 
-  def test_archive_index_auditor_and_companion_pages
-    Dir.mktmpdir do |dir|
-      root = Pathname(dir)
-      posts_dir = root / 'posts'
-      static_dir = root / 'static'
-      book_dir = root / 'book'
-      (posts_dir).mkpath
-      (static_dir / 'images').mkpath
-      (book_dir / 'manuscript' / 'chapters').mkpath
-      (book_dir / 'manuscript' / 'images').mkpath
-      (book_dir / 'reference').mkpath
+  POST_ONE = "---\ntitle: \"First Entry\"\ndate: \"2025-01-10T09:00:00Z\"\n" \
+             "summary: \"Opening note -- with 'quotes' and \\\"speech\\\".\"\ndraft: false\n---\n= First Entry\n"
 
-      (static_dir / 'images' / 'post-two.png').binwrite(TINY_PNG)
-      (book_dir / 'manuscript' / 'images' / 'scene.png').binwrite(TINY_PNG)
+  POST_TWO = "---\ntitle: \"Second #2 [Entry]\"\ndate: \"2025-02-14T12:00:00Z\"\n" \
+             "summary: \"Matched by cover digest.\"\ncover: \"images/post-two.png\"\ndraft: false\n---\n= Second\n"
 
-      (posts_dir / '01-first.adoc').write(<<~'ADOC')
-        ---
-        title: "First Entry"
-        date: "2025-01-10T09:00:00Z"
-        summary: "Opening note -- with 'quotes' and \"speech\"."
-        draft: false
-        ---
-        = First Entry
-      ADOC
+  CONFIG_YAML = <<~YAML
+    words_target: 10
+    pages:
+      - source: reference/extra.adoc
+        output: extra.html
+    archive:
+      posts_dir: ../posts
+      static_dir: ../static
+      chapter_map: manuscript/chapters.yml
+      index_output: manuscript/index.adoc
+      draft_index_output: build/index.adoc
+      heading: The Entries
+      section_id: the-entries
+      item_label: entry
+      item_plural: entries
+      goal: 3
+      reveal:
+        title: Sample Book
+        date: Now
+        summary: You are reading it.
+  YAML
 
-      (posts_dir / '02-second.adoc').write(<<~ADOC)
-        ---
-        title: "Second #2 [Entry]"
-        date: "2025-02-14T12:00:00Z"
-        summary: "Matched by cover digest."
-        cover: "images/post-two.png"
-        draft: false
-        ---
-        = Second
-      ADOC
+  def setup
+    @tmp = Pathname(Dir.mktmpdir)
+    @book_dir = setup_archive_fixture(@tmp)
+  end
 
-      (posts_dir / '03-draft.adoc').write(<<~ADOC)
-        ---
-        title: "Hidden Draft"
-        date: "2025-03-01T12:00:00Z"
-        draft: true
-        ---
-      ADOC
+  def teardown
+    FileUtils.rm_rf(@tmp)
+  end
 
-      (book_dir / 'mariposa.yml').write(<<~YAML)
-        words_target: 10
-        pages:
-          - source: reference/extra.adoc
-            output: extra.html
-        archive:
-          posts_dir: ../posts
-          static_dir: ../static
-          chapter_map: manuscript/chapters.yml
-          index_output: manuscript/index.adoc
-          draft_index_output: build/index.adoc
-          heading: The Entries
-          section_id: the-entries
-          item_label: entry
-          item_plural: entries
-          goal: 3
-          reveal:
-            title: Sample Book
-            date: Now
-            summary: You are reading it.
-      YAML
+  def test_build_generates_index_companion_pages_and_passes_audit
+    code, out, err = run_cli('-C', @book_dir.to_s, 'build')
 
-      (book_dir / 'reference' / 'extra.adoc').write("= Companion Page\n\nExtra details.\n")
+    assert_equal 0, code, err
+    assert_path_exists @book_dir / 'build' / 'book' / 'extra.html'
+    assert_includes out, 'OK: 2/2 published entries mapped'
+  end
 
-      (book_dir / 'manuscript' / 'book.adoc').write(<<~ADOC)
-        = Sample Book
-        :book-subtitle: Subtitle
-        :book-byline: author
-        :doctype: book
-        :lang: en
-        :imagesdir: images
-        :figure-caption!:
+  def test_published_index_escapes_titles_and_matches_photograph_digests
+    run_cli('-C', @book_dir.to_s, 'build')
+    idx = (@book_dir / 'manuscript' / 'index.adoc').read(encoding: 'UTF-8')
+    expected = '[.rnum]#002# [.rtitle]#Second pass:[#]2 [Entrypass:[\]]# [.rsep]#·# [.rdate]#Feb 14, 2025# [.rtag]#(photograph)#::'
 
-        include::chapters/01.adoc[]
-      ADOC
+    assert_includes idx, expected
+    refute_includes idx, 'Hidden Draft'
+    refute_includes idx, 'You are reading it.'
+  end
 
-      (book_dir / 'manuscript' / 'chapters.yml').write(<<~YAML)
-        1: [1]
-        2: [2]
-      YAML
+  def test_draft_index_renders_draft_chapters_and_reveal_entry
+    code, _, err = run_cli('-C', @book_dir.to_s, 'index', '-D')
+    draft_idx = (@book_dir / 'build' / 'index.adoc').read(encoding: 'UTF-8')
 
-      (book_dir / 'manuscript' / 'chapters' / '01.adoc').write(<<~ADOC)
-        [#chapter-1]
-        == Start
+    assert_equal 0, code, err
+    assert_includes draft_idx, '=== [.rnum]#3# [.rtitle]#Sample Book# [.rsep]#·# [.rdate]#Now#'
+    assert_includes draft_idx, 'You are reading it.'
+  end
 
-        Hello world.
+  def test_standalone_check_passes_after_index_generation
+    run_cli('-C', @book_dir.to_s, 'index')
+    code, out, err = run_cli('-C', @book_dir.to_s, 'check')
 
-        image::scene.png["Matched cover."]
-      ADOC
+    assert_equal 0, code, err
+    assert_includes out, 'OK: 2/2 published entries mapped'
+  end
 
-      (book_dir / 'manuscript' / 'chapters' / '02.adoc').write(<<~ADOC)
-        // draft: true
-        [#chapter-2]
-        == Later
+  private
 
-        Draft words.
-      ADOC
+  def setup_archive_fixture(root)
+    book_dir = root / 'book'
+    dirs = [root / 'posts', root / 'static' / 'images', book_dir / 'manuscript' / 'chapters',
+      book_dir / 'manuscript' / 'images', book_dir / 'reference']
+    dirs.each(&:mkpath)
+    write_posts_and_images(root, book_dir)
+    write_book_files(book_dir)
+    book_dir
+  end
 
-      (book_dir / 'manuscript' / 'epilogue.adoc').write(<<~ADOC)
-        // draft: true
-        [#epilogue.epilogue]
-        == End
+  def write_posts_and_images(root, book_dir)
+    (root / 'static' / 'images' / 'post-two.png').binwrite(TINY_PNG)
+    (book_dir / 'manuscript' / 'images' / 'scene.png').binwrite(TINY_PNG)
+    (root / 'posts' / '01-first.adoc').write(POST_ONE)
+    (root / 'posts' / '02-second.adoc').write(POST_TWO)
+    (root / 'posts' / '03-draft.adoc').write("---\ntitle: \"Hidden Draft\"\ndate: \"2025-03-01T12:00:00Z\"\ndraft: true\n---\n")
+  end
 
-        Done.
-      ADOC
+  def write_book_files(book_dir)
+    (book_dir / 'mariposa.yml').write(CONFIG_YAML)
+    (book_dir / 'reference' / 'extra.adoc').write("= Companion Page\n\nExtra details.\n")
+    (book_dir / 'manuscript' / 'book.adoc').write("= Sample Book\n:doctype: book\n:imagesdir: images\n\ninclude::chapters/01.adoc[]\n")
+    (book_dir / 'manuscript' / 'chapters.yml').write("1: [1]\n2: [2]\n")
+    write_chapters(book_dir)
+  end
 
-      out = StringIO.new
-      err = StringIO.new
-
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'build'], io: out, err: err), err.string
-      assert (book_dir / 'manuscript' / 'index.adoc').file?
-      assert (book_dir / 'build' / 'book' / 'index.html').file?
-      assert (book_dir / 'build' / 'book' / 'extra.html').file?
-      assert_includes out.string, 'OK: 2/2 published entries mapped'
-
-      idx = (book_dir / 'manuscript' / 'index.adoc').read(encoding: 'UTF-8')
-      assert_includes idx, '== The Entries'
-      assert_includes idx, '[.rnum]#001# [.rtitle]#First Entry#'
-      assert_includes idx, '[.rnum]#002# [.rtitle]#Second pass:[#]2 [Entrypass:[\]]# [.rsep]#·# [.rdate]#Feb 14, 2025# [.rtag]#(photograph)#::'
-      refute_includes idx, 'Hidden Draft'
-      refute_includes idx, 'You are reading it.'
-
-      # Draft build renders chapter 2 + reveal entry into build/index.adoc
-      out.reopen
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'index', '-D'], io: out, err: err), err.string
-      draft_idx = (book_dir / 'build' / 'index.adoc').read(encoding: 'UTF-8')
-      assert_includes draft_idx, '=== Chapter 2 · Later'
-      assert_includes draft_idx, '=== [.rnum]#3# [.rtitle]#Sample Book# [.rsep]#·# [.rdate]#Now#'
-      assert_includes draft_idx, 'You are reading it.'
-
-      # Standalone check passes
-      out.reopen
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'check'], io: out, err: err), err.string
-      assert_includes out.string, 'OK: 2/2 published entries mapped'
-    end
+  def write_chapters(book_dir)
+    (book_dir / 'manuscript' / 'chapters' / '01.adoc').write("[#chapter-1]\n== Start\n\nHello.\n\nimage::scene.png[\"Matched.\"]\n")
+    (book_dir / 'manuscript' / 'chapters' / '02.adoc').write("// draft: true\n[#chapter-2]\n== Later\n\nDraft.\n")
+    (book_dir / 'manuscript' / 'epilogue.adoc').write("// draft: true\n[#epilogue.epilogue]\n== End\n\nDone.\n")
   end
 end

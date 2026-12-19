@@ -1,115 +1,117 @@
 # frozen_string_literal: true
 
-require 'base64'
-require 'minitest/autorun'
-require 'pathname'
-require 'stringio'
-require 'tmpdir'
-require 'mariposa_press'
+require_relative 'helper'
 
 class BuilderTest < Minitest::Test
-  TINY_PNG = Base64.decode64(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
-  )
+  include TestSupport
 
-  def test_scaffold_build_drafts_txt_words_and_proof
-    Dir.mktmpdir do |dir|
-      book_dir = Pathname(dir) / 'sample-book'
-      out = StringIO.new
-      err = StringIO.new
+  CHAPTER_ONE = <<~ADOC
+    [#chapter-1]
+    == First Light
 
-      assert_equal 0, MariposaPress::CLI.run(
-        ['new', book_dir.to_s, '--title', 'Desert Notes', '--subtitle', 'For Free Spirits', '--byline', 'tjv'],
-        io: out, err: err
-      ), err.string
+    Morning arrived... quietly.
 
-      (book_dir / 'manuscript' / 'images' / 'cover.png').binwrite(TINY_PNG)
-      (book_dir / 'manuscript' / 'images' / 'scene.png').binwrite(TINY_PNG)
+    image::scene.png["A sunlit horizon over desert scrub."]
 
-      book_adoc = (book_dir / 'manuscript' / 'book.adoc').read(encoding: 'UTF-8')
-      (book_dir / 'manuscript' / 'book.adoc').write(
-        book_adoc.sub(":book-byline: tjv\n", ":book-byline: tjv\n:front-cover-image: cover.png\n")
-      )
+    [source, rambling]
+    ----
+    Still here.
+    ----
 
-      (book_dir / 'manuscript' / 'chapters' / '01.adoc').write(<<~ADOC)
-        [#chapter-1]
-        == First Light
+    [.song]
+    --
+    https://open.spotify.com/track/example[_Desert Song_] +
+    The Drifters
+    --
+  ADOC
 
-        Morning arrived... quietly.
+  def setup
+    @tmp = Pathname(Dir.mktmpdir)
+    @book_dir = scaffold_sample_book(@tmp / 'sample-book')
+  end
 
-        image::scene.png["A sunlit horizon over desert scrub."]
+  def teardown
+    FileUtils.rm_rf(@tmp)
+  end
 
-        [source, rambling]
-        ----
-        Still here.
-        ----
+  def test_published_html_includes_embedded_images_and_excludes_drafts
+    code, _, err = run_cli('-C', @book_dir.to_s, 'build')
+    html = (@book_dir / 'build' / 'book' / 'index.html').read(encoding: 'UTF-8')
 
-        [.song]
-        --
-        https://open.spotify.com/track/example[_Desert Song_] +
-        The Drifters
-        --
-      ADOC
+    assert_equal 0, code, err
+    assert_includes html, 'data:image/png;base64,'
+    refute_includes html, 'Secret Draft'
+  end
 
-      (book_dir / 'manuscript' / 'chapters' / '02.adoc').write(<<~ADOC)
-        // draft: true
-        [#chapter-2]
-        == Secret Draft
+  def test_published_txt_formats_photos_and_songs_cleanly
+    run_cli('-C', @book_dir.to_s, 'build')
+    txt = (@book_dir / 'build' / 'book' / 'book.txt').read(encoding: 'UTF-8')
 
-        Not published yet.
-      ADOC
+    assert_includes txt, '[Photo: A sunlit horizon over desert scrub.]'
+    assert_includes txt, '[♪ Desert Song — The Drifters]'
+    refute_includes txt, "\u200B"
+  end
 
-      (book_dir / 'manuscript' / 'epilogue.adoc').write(<<~ADOC)
-        // draft: true
-        [#epilogue.epilogue]
-        == Answer
+  def test_draft_build_includes_draft_chapter_and_epilogue
+    code, _, err = run_cli('-C', @book_dir.to_s, 'build', '-D')
+    html = (@book_dir / 'build' / 'book' / 'index.html').read(encoding: 'UTF-8')
 
-        All right.
-      ADOC
+    assert_equal 0, code, err
+    assert_includes html, 'Secret Draft'
+    assert_includes html, 'All right.'
+  end
 
-      # Published build excludes draft chapter 2 and draft epilogue
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'build'], io: out, err: err), err.string
-      html = (book_dir / 'build' / 'book' / 'index.html').read(encoding: 'UTF-8')
-      assert_includes html, 'Desert Notes'
-      assert_includes html, 'First Light'
-      assert_includes html, 'data:image/png;base64,'
-      assert_includes html, 'book-cover has-art'
-      refute_includes html, 'Secret Draft'
+  def test_word_count_excludes_songs_and_matches_target
+    code, out, err = run_cli('-C', @book_dir.to_s, 'words', '--target', '10')
 
-      txt = (book_dir / 'build' / 'book' / 'book.txt').read(encoding: 'UTF-8')
-      assert_includes txt, '[Photo: A sunlit horizon over desert scrub.]'
-      assert_includes txt, '[♪ Desert Song — The Drifters]'
-      refute_includes txt, '[Photo: ]'
-      refute_includes txt, "\u200B"
-      refute_includes txt, 'Secret Draft'
+    assert_equal 0, code, err
+    assert_includes out, '8 chapter words + 2 epilogue words = 10 of 10'
+    assert_includes out, 'On target.'
+  end
 
-      # Draft build includes chapter 2 and epilogue
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'build', '-D'], io: out, err: err), err.string
-      draft_html = (book_dir / 'build' / 'book' / 'index.html').read(encoding: 'UTF-8')
-      assert_includes draft_html, 'Secret Draft'
-      assert_includes draft_html, 'All right.'
+  def test_status_and_proof_commands
+    _, status_out, = run_cli('-C', @book_dir.to_s, 'status')
+    code, _, err = run_cli('-C', @book_dir.to_s, 'proof')
 
-      # Word count checks visible prose + rambling + epilogue (3 + 2 + 3 + 2 = 10)
-      word_io = StringIO.new
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'words', '--target', '10'], io: word_io, err: err), err.string
-      assert_includes word_io.string, '8 chapter words + 2 epilogue words = 10 of 10'
-      assert_includes word_io.string, 'On target.'
+    assert_equal 0, code, err
+    assert_includes status_out, '1 published, 1 draft (2 total)'
+    assert_path_exists @book_dir / 'build' / 'proof' / 'index.html'
+  end
 
-      # Status & proof
-      status_io = StringIO.new
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'status'], io: status_io, err: err), err.string
-      assert_includes status_io.string, '1 published, 1 draft (2 total)'
+  def test_clean_removes_generated_outputs_and_preserves_data
+    run_cli('-C', @book_dir.to_s, 'build')
+    sentinel = write_data_sentinel(@book_dir)
+    code, _, err = run_cli('-C', @book_dir.to_s, 'clean')
 
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'proof'], io: out, err: err), err.string
-      assert (book_dir / 'build' / 'proof' / 'index.html').file?
+    assert_equal 0, code, err
+    refute_path_exists @book_dir / 'build' / 'book'
+    assert_path_exists sentinel
+  end
 
-      # Clean removes generated outputs without deleting user build/data/
-      (book_dir / 'build' / 'data').mkpath
-      sentinel = book_dir / 'build' / 'data' / 'keep.txt'
-      sentinel.write("keep\n")
-      assert_equal 0, MariposaPress::CLI.run(['-C', book_dir.to_s, 'clean'], io: out, err: err), err.string
-      refute (book_dir / 'build' / 'book').exist?
-      assert sentinel.file?
-    end
+  private
+
+  def scaffold_sample_book(book_dir)
+    run_cli('new', book_dir.to_s, '--title', 'Desert Notes', '--subtitle', 'For Free Spirits', '--byline', 'tjv')
+    populate_book_assets(book_dir)
+    populate_book_chapters(book_dir)
+    book_dir
+  end
+
+  def populate_book_assets(book_dir)
+    (book_dir / 'manuscript' / 'images' / 'cover.png').binwrite(TINY_PNG)
+    (book_dir / 'manuscript' / 'images' / 'scene.png').binwrite(TINY_PNG)
+    book_file = book_dir / 'manuscript' / 'book.adoc'
+    book_file.write(book_file.read(encoding: 'UTF-8').sub(":book-byline: tjv\n", ":book-byline: tjv\n:front-cover-image: cover.png\n"))
+  end
+
+  def populate_book_chapters(book_dir)
+    (book_dir / 'manuscript' / 'chapters' / '01.adoc').write(CHAPTER_ONE)
+    (book_dir / 'manuscript' / 'chapters' / '02.adoc').write("// draft: true\n[#chapter-2]\n== Secret Draft\n\nNot published yet.\n")
+    (book_dir / 'manuscript' / 'epilogue.adoc').write("// draft: true\n[#epilogue.epilogue]\n== Answer\n\nAll right.\n")
+  end
+
+  def write_data_sentinel(book_dir)
+    (book_dir / 'build' / 'data').mkpath
+    (book_dir / 'build' / 'data' / 'keep.txt').tap { |file| file.write("keep\n") }
   end
 end

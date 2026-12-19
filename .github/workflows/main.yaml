@@ -22,8 +22,8 @@ jobs:
           bundler-cache: false
       - name: Install dependencies
         run: bundle install --jobs 4 --retry 3
-      - name: Run tests
-        run: bundle exec ruby -Ilib -e 'Dir["test/*_test.rb"].sort.each { require File.expand_path(_1) }'
+      - name: Run CI suite (RuboCop, YARD, Minitest)
+        run: bundle exec rake ci
       - name: Validate Readme.adoc
         run: bundle exec asciidoctor -S safe --failure-level WARN -o - Readme.adoc > /dev/null
       - name: Smoke-test gem build

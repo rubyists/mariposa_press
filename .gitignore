@@ -1,4 +1,6 @@
 /build/
+/doc/
+/.yardoc/
 /*.gem
 /pkg/
 /.bundle/
