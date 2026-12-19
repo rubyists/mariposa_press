@@ -4,7 +4,7 @@ module Rubyists
   module MariposaPress
     # Current gem version managed by Release Please.
     # x-release-please-start-version
-    VERSION = '0.2.0'
+    VERSION = '0.2.1'
     # x-release-please-end
   end
 end

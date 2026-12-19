@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/rubyists/mariposa_press/compare/v0.2.0...v0.2.1) (2026-12-19)
+
+
+### Features
+
+* support optional book-subtitle-subtext on front cover and title page ([#8](https://github.com/rubyists/mariposa_press/issues/8)) ([9daed1e](https://github.com/rubyists/mariposa_press/commit/9daed1e843462394ee67320326625c5bb0d6c1a7))
+
 ## [0.2.0](https://github.com/rubyists/mariposa_press/compare/v0.1.0...v0.2.0) (2026-12-19)
 
 
