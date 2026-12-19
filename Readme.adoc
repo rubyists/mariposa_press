@@ -1,73 +1,77 @@
 = Mariposa Press
 :toc: macro
 
-An opinionated Ruby + AsciiDoc publishing engine for compiling a manuscript into a single-file interactive HTML book and first-class plain text.
+Publish a multimedia novel from plain AsciiDoc with zero friction.
 
-No CMS. No JavaScript bundler. No `node_modules`. No ad trackers. Just AsciiDoc, Ruby, `mise`, and one self-contained `index.html` you can host on Cloudflare Pages or read offline on an airplane.
+Mariposa Press is an opinionated Ruby + AsciiDoc engine that compiles prose, inline photographs, full-bleed covers, song liner notes, and verbatim monospace passages into one self-contained interactive HTML book (`build/book/index.html`) and terminal-ready plain text (`build/book/book.txt`).
+
+No CMS. No JavaScript bundler. No `node_modules`. No ad trackers. Just AsciiDoc, Ruby, and a single HTML file you can deploy to Cloudflare Pages or read offline on an airplane.
 
 toc::[]
 
-== Why
+== Quick Start
 
-If you write a book in AsciiDoc with photographs, verbatim monospace passages, and chapters you want to release incrementally while keeping drafts private, most static-site and ebook toolchains get in the way.
+Add the gem to your book’s `Gemfile`:
 
-Mariposa Press compiles your manuscript into:
+[source,ruby]
+----
+source 'https://rubygems.org'
 
-* *One self-contained HTML book (`build/book/index.html`):* CSS multi-column two-page spreads on desktop, continuous scroll toggle, dark mode, corner/arrow-key page turns, `localStorage` reading position, cloth or full-bleed photographic covers, and every photograph base64-inlined via Asciidoctor `data-uri`.
-* *First-class plain text (`build/book/book.txt` & `chapter-NN.txt`):* A custom Asciidoctor backend that preserves monospace indentation, brackets inline photo descriptions as `[Photo: ...]`, strips zero-width spaces, and lets you read or edit your book straight in `less`.
-* *Draft gating by default:* Add `// draft: true` in the first ten lines of any chapter (or `epilogue.adoc`, `back-cover.adoc`, `soundtrack.adoc`). Default builds publish only finished chapters; `-D` / `--drafts` compiles the full manuscript locally.
+gem 'mariposa_press', github: 'bougyman/mariposa_press', branch: 'main'
+----
 
-== Prerequisites (`mise`)
-
-This project is opinionated and uses `mise` for Ruby and task management:
+Install, scaffold, and build:
 
 [source,shell]
 ----
-mise trust
-mise install
-mise run bootstrap
-mise run test
+bundle install
+bundle exec mariposa_press new my-book --title "My Book" --subtitle "A Novel" --byline "you"
+bundle exec mariposa_press -C my-book build
 ----
 
-== CLI Usage
+Open `my-book/build/book/index.html` in any browser, or `less my-book/build/book/book.txt` in your terminal.
 
-[source,shell]
+== What You Get
+
+* *One self-contained HTML book (`build/book/index.html`):* CSS multi-column two-page spreads on desktop, continuous scroll toggle, dark mode, corner and arrow-key page turns, `localStorage` reading position, cloth or full-bleed photographic covers, and every photograph base64-inlined via Asciidoctor `data-uri`.
+* *First-class plain text (`build/book/book.txt` & `chapter-NN.txt`):* A custom Asciidoctor backend that preserves monospace indentation, brackets inline photo descriptions as `[Photo: ...]`, formats song cards as `[♪ Title — Artist]`, and strips zero-width spaces.
+* *Draft gating by default:* Drop `// draft: true` in the first ten lines of any chapter (or `epilogue.adoc`, `back-cover.adoc`, `soundtrack.adoc`). Default builds publish finished chapters only; `-D` / `--drafts` builds the entire manuscript locally.
+
+== Multimedia Primitives
+
+*Photographs and full-page plates* live in `manuscript/images/` and inline automatically via `data-uri`:
+
+[source,asciidoc]
 ----
-mariposa_press new my-book --title "My Book"   # scaffold a new manuscript repo
-mariposa_press build                           # published HTML + plain text
-mariposa_press build -D                        # include draft chapters
-mariposa_press html [-D]                       # single-file reader HTML only
-mariposa_press txt [-D]                        # plain-text chapters + book.txt only
-mariposa_press proof                           # non-private typographic reading proof
-mariposa_press status                          # list published vs. draft chapters
-mariposa_press words [--chapters] [--target N] # count visible prose + excerpt words
-mariposa_press clean                           # remove build/
-----
+image::desert-dawn.jpg["First light over Joshua trees."]
 
-Global flags:
-
-* `-C DIR` / `--dir DIR` — run against a book directory other than the current working directory.
-* `-D` / `--drafts` — include files marked `// draft: true`.
-* `--index PATH` — append a custom back-matter AsciiDoc index file (relative to the book directory or absolute).
-* `--out DIR` — write rendered `index.html` and `.txt` outputs into a custom output directory.
-
-== Manuscript Layout
-
-[source,text]
-----
-manuscript/
-  book.adoc           # title, subtitle, byline, and optional cover image attributes
-  frontispiece.adoc   # optional opening full-page plate
-  back-cover.adoc     # optional back-cover tagline / copy (honors // draft: true)
-  epilogue.adoc       # optional closing spread (honors // draft: true)
-  soundtrack.adoc     # optional appendix playlist (honors // draft: true)
-  chapters/
-    01.adoc
-    02.adoc
-  images/             # photographs referenced by image:: macros
+[.plate]
+image::full-bleed-moment.jpg["A full-page plate on its own spread."]
 ----
 
-=== Cover Attributes (`manuscript/book.adoc`)
+*Song liner-note cards* render as clickable cards in HTML, `[♪ Title — Artist]` in plain text, and are excluded from prose word counts:
+
+[source,asciidoc]
+----
+[.song]
+--
+https://open.spotify.com/track/example[_Track Title_] +
+Artist Name
+--
+----
+
+*Verbatim monospace blocks* keep exact indentation and spacing across HTML and plain text:
+
+[source,asciidoc]
+-----
+[source,poem]
+----
+Indented lines
+     stay exactly where you put them.
+----
+-----
+
+*Cover boards* come from attributes in `manuscript/book.adoc`. Omit `:front-cover-image:` and `:back-cover-image:` for default cloth-and-foil boards; point them at files in `manuscript/images/` for full-bleed photographic covers with editorial scrims and spine hinges:
 
 [source,asciidoc]
 ----
@@ -82,13 +86,55 @@ manuscript/
 :figure-caption!:
 ----
 
-Leave `:front-cover-image:` and `:back-cover-image:` out for the default cloth-and-foil cover boards; set them to filenames inside `manuscript/images/` for full-bleed photographic covers with editorial scrims and spine hinges.
+== CLI Reference
+
+[source,shell]
+----
+mariposa_press new DIR [--title T] [--subtitle S] [--byline B]
+mariposa_press build [-D]                     # published HTML + plain text
+mariposa_press html [-D]                      # single-file reader HTML only
+mariposa_press txt [-D]                       # plain-text chapters + book.txt only
+mariposa_press proof                          # non-private typographic reading proof
+mariposa_press status                         # list published vs. draft chapters
+mariposa_press words [--chapters] [--target N]
+mariposa_press clean                          # remove generated build outputs (preserves build/data/)
+----
+
+Global flags: `-C DIR` / `--dir DIR`, `-D` / `--drafts`, `--index PATH`, `--out DIR`.
+
+== Manuscript Layout
+
+[source,text]
+----
+manuscript/
+  book.adoc           # title, subtitle, byline, and optional cover image attributes
+  frontispiece.adoc   # optional opening full-page plate
+  back-cover.adoc     # optional back-cover copy (honors // draft: true)
+  epilogue.adoc       # optional closing spread (honors // draft: true)
+  soundtrack.adoc     # optional appendix playlist (honors // draft: true)
+  chapters/
+    01.adoc
+    02.adoc
+  images/             # photographs referenced by image:: macros
+----
 
 == Hosting & Access Control
 
 Deploy `build/book/` straight to Cloudflare Pages. If you want a private reader for friends, family, or paying subscribers without ads or DRM theater, see link:infra/cloudflare/Readme.adoc[infra/cloudflare/Readme.adoc] for a starter OpenTofu configuration using Cloudflare Zero Trust Access.
 
 Pirates will pirate. Fighting them just costs you a leg. Zero Trust is simply a clean front door.
+
+== Development (`mise`)
+
+This repo uses `mise` for Ruby and task management:
+
+[source,shell]
+----
+mise trust
+mise install
+mise run bootstrap
+mise run test
+----
 
 == License
 
