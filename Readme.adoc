@@ -91,16 +91,57 @@ Indented lines
 [source,shell]
 ----
 mariposa_press new DIR [--title T] [--subtitle S] [--byline B]
-mariposa_press build [-D]                     # published HTML + plain text
-mariposa_press html [-D]                      # single-file reader HTML only
+mariposa_press build [-D]                     # index (if configured) + HTML + pages + txt + check
+mariposa_press html [-D]                      # single-file reader HTML + companion pages
 mariposa_press txt [-D]                       # plain-text chapters + book.txt only
 mariposa_press proof                          # non-private typographic reading proof
 mariposa_press status                         # list published vs. draft chapters
 mariposa_press words [--chapters] [--target N]
+mariposa_press index [-D] [-o PATH]           # generate chapter-grouped archive index
+mariposa_press check                          # audit chapter map coverage and index sync
+mariposa_press soundtrack                     # build curated soundtrack + archive from [.song] cards
+mariposa_press spotify resolve [--probe]      # resolve Spotify share links into local cache
+mariposa_press access logs [--json] [LIMIT]   # view recent Cloudflare Zero Trust Access logs
+mariposa_press access logout EMAIL [...]      # revoke active Cloudflare Access sessions
 mariposa_press clean                          # remove generated build outputs (preserves build/data/)
 ----
 
-Global flags: `-C DIR` / `--dir DIR`, `-D` / `--drafts`, `--index PATH`, `--out DIR`.
+Global flags: `-C DIR` / `--dir DIR`, `-D` / `--drafts`, `--index PATH`, `-o PATH` / `--output PATH`, `--out DIR`.
+
+== Optional Configuration (`mariposa.yml`)
+
+Simple books need no config file. For serialized archives, companion HTML pages, soundtracks, or Cloudflare Access operations, drop an optional `mariposa.yml` in the book root:
+
+[source,yaml]
+----
+words_target: 30000
+
+pages:
+  - source: reference/soundtrack-archive.adoc
+    output: songs.html
+
+archive:
+  posts_dir: ../content/posts
+  static_dir: ../static
+  chapter_map: manuscript/chapters.yml
+  index_output: manuscript/index.adoc
+  draft_index_output: build/index.adoc
+  heading: The Archive
+  section_id: archive-index
+  item_label: post
+  item_plural: posts
+
+soundtrack:
+  source: build/data/spotify.txt
+  cache: build/data/spotify-resolved.json
+  output: manuscript/soundtrack.adoc
+  archive_output: reference/soundtrack-archive.adoc
+  archive_link: songs.html
+
+cloudflare:
+  zone_name: example.com
+  tfstate: ../infra/cloudflare/terraform.tfstate
+----
 
 == Manuscript Layout
 
